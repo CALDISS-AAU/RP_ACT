@@ -76,50 +76,50 @@ def main() -> None:
     #     logger=logger_1C
     # )
 
-    # logger_2C = setup_logger(
-    #     output_dir_log=OUTPUT_DIR_LOG_2C,
-    #     logger_name="kwic.step_2C",
-    # )
-
-    # kwic_summary = summarise_kwic_table(
-    #     input_dir=OUTPUT_DIR_KWIC_TABLE_CONVERSATIONS,
-    #     output_dir=OUTPUT_DIR_KWIC_SUMMARY_CONVERSATIONS,
-    #     top_m=TOP_RELEVANT_WORDS,
-    #     logger=logger_2C,
-    # )
-
-    logger_1M = setup_logger(
-        output_dir_log=OUTPUT_DIR_LOG_1M,
-        logger_name="kwic.step_1M",
+    logger_2C = setup_logger(
+        output_dir_log=OUTPUT_DIR_LOG_2C,
+        logger_name="kwic.step_2C",
     )
 
-    logger_1.info("In the beginning there was darkness.........")
-    print("I have printed stuff!! Yay me!")
-
-    generate_kwic_table(
-        input_dir_data=INPUT_DIR_MESSAGES_DATA,
-        input_dir_arenas=INPUT_DIR_ARENAS,
-        input_dir_relations=INPUT_DIR_RELATIONS,
-        output_dir=OUTPUT_DIR_KWIC_TABLE_MESSAGES,
-        top_relevant_arenas=TOP_RELEVANT_ARENAS,
-        top_relevant_relations=TOP_RELEVANT_RELATIONS,
-        relevant_pos=RELEVANT_POS,
-        exclude_stopwords=EXCLUDE_STOPWORDS,
-        only_alphabetic=ONLY_ALPHABETIC,
-        logger=logger_1M
+    kwic_summary = summarise_kwic_table(
+        input_dir=OUTPUT_DIR_KWIC_TABLE_CONVERSATIONS,
+        output_dir=OUTPUT_DIR_KWIC_SUMMARY_CONVERSATIONS,
+        top_m=TOP_RELEVANT_WORDS,
+        logger=logger_2C,
     )
 
-    # logger_2M = setup_logger(
-    #     output_dir_log=OUTPUT_DIR_LOG_2M,
-    #     logger_name="kwic.step_2M",
+    # logger_1M = setup_logger(
+    #     output_dir_log=OUTPUT_DIR_LOG_1M,
+    #     logger_name="kwic.step_1M",
     # )
 
-    # kwic_summary = summarise_kwic_table(
-    #     input_dir=OUTPUT_DIR_KWIC_TABLE_MESSAGES,
-    #     output_dir=OUTPUT_DIR_KWIC_SUMMARY_MESSAGES,
-    #     top_m=TOP_RELEVANT_WORDS,
-    #     logger=logger_2M,
+    # logger_1.info("In the beginning there was darkness.........")
+    # print("I have printed stuff!! Yay me!")
+
+    # generate_kwic_table(
+    #     input_dir_data=INPUT_DIR_MESSAGES_DATA,
+    #     input_dir_arenas=INPUT_DIR_ARENAS,
+    #     input_dir_relations=INPUT_DIR_RELATIONS,
+    #     output_dir=OUTPUT_DIR_KWIC_TABLE_MESSAGES,
+    #     top_relevant_arenas=TOP_RELEVANT_ARENAS,
+    #     top_relevant_relations=TOP_RELEVANT_RELATIONS,
+    #     relevant_pos=RELEVANT_POS,
+    #     exclude_stopwords=EXCLUDE_STOPWORDS,
+    #     only_alphabetic=ONLY_ALPHABETIC,
+    #     logger=logger_1M
     # )
+
+    logger_2M = setup_logger(
+        output_dir_log=OUTPUT_DIR_LOG_2M,
+        logger_name="kwic.step_2M",
+    )
+
+    kwic_summary = summarise_kwic_table(
+        input_dir=OUTPUT_DIR_KWIC_TABLE_MESSAGES,
+        output_dir=OUTPUT_DIR_KWIC_SUMMARY_MESSAGES,
+        top_m=TOP_RELEVANT_WORDS,
+        logger=logger_2M,
+    )
 
 
 ## CALL OF MAIN FUNCTION ##
