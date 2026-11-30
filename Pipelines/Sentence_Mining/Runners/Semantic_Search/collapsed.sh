@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+
+cd '/work/JosefineMarianneChristensen#0406/RP_ACT' || exit 1
+set -euo pipefail
+
+dataset='Data/Clean_Combine/collapsed_messages_data_without_advisors.parquet'
+log_dir='Pipelines/Sentence_Mining/Logs'
+mkdir -p "$log_dir"
+
+timestamp=$(TZ=Europe/Copenhagen date '+%y-%m-%d-%H:%M')
+log_base="$log_dir/sematic_search_col_msg_$timestamp"
+log_file="$log_base.log"
+
+if ! (set -o noclobber; : > "$log_file") 2>/dev/null; then
+    log_file=$(mktemp --suffix=.log "$log_base.XXXXXX")
+fi
+
+exec uv run --no-sync python3 Pipelines/Sentence_Mining/Functions/semantic_search.py \
+    --dataset "$dataset" \
+    --mode asymmetric \
+    --log-file "$log_file"
