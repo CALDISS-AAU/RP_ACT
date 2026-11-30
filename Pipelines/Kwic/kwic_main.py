@@ -43,6 +43,166 @@ TOP_RELEVANT_WORDS = 10
 RELEVANT_POS = {"NOUN", "ADJ", "VERB"}
 EXCLUDE_STOPWORDS = True
 ONLY_ALPHABETIC = True
+
+# Topic mapping
+topics = {
+    "Relations": {
+        "Familie": [
+            "mor",
+            "forælder",
+            "far",
+            "familie"
+        ],
+        "Søskende": [
+            "søster",
+            "bror",
+            "lillebror",
+            "storebror",
+            "lillesøster",
+            "storesøster",
+            "søskende",
+            "familie"
+        ],
+        "Venner": [
+            "ven",
+            "veninde",
+            "veninder",
+            "uven",
+            "klassekammarat",
+        ],
+        "Venner udviddet": [
+            "ven",
+            "veninde",
+            "veninder",
+            "uven",
+            "klassekammarat",
+            "pige",
+            "dreng"
+        ],
+        "Kærester": [
+            "kæreste",
+            "kærester",
+            "ekskæreste"
+        ],
+        "Skole": [
+            "lærer",
+            "pædagog",
+            "klasselærer"
+        ],
+        "Systemet": [
+            "læge",
+            "psykolog",
+            "rådgiver",
+            "bisidder",
+            "kontaktperson",
+            "sagsbehandler",
+            "plejefamilie",
+            "psykiater"
+        ]
+    },
+    "Arenas": {
+        "Skole": [
+            "skole",
+            "klasse",
+            "efterskole",
+            "gymnasium",
+            "folkeskole",
+            "parallelklasse",
+            "skolen",
+            "friskole",
+            "privatskole"
+        ],
+        "Hjem": [
+            "værelse",
+            "hus",
+            "hjem",
+            "lejlighed",
+            "stue",
+            "køkken",
+            "sommerhus",
+            "bolig",
+            "hjemme"
+        ],
+        "Hjem udviddet": [
+            "værelse",
+            "vej",
+            "hus",
+            "hjem",
+            "lejlighed",
+            "stue",
+            "køkken",
+            "sommerhus",
+            "bolig",
+            "hjemme"
+        ],
+        "Systemet": [
+            "kommune",
+            "institution",
+            "psykiatri",
+            "opholdssted",
+            "hospital",
+            "bosted",
+            "afdeling",
+            "sygehus",
+            "kommunen",
+            "ambulance",
+            "skadestue",
+            "børnehjem",
+            "psykiatrien",
+            "familieretshus",
+            "krisecenter",
+            "fængsel"
+        ],
+        "Online": [
+            "tiktok",
+            "snapchat",
+            "instagram",
+            "youtube",
+            "facebook",
+            "tiktoks",
+            "roblox"
+        ],
+        "Hjælp": [
+            "børnetelefon",
+            "børnetelefonen",
+            "børnnetelefone",
+            "headspace",
+            "livslinje"
+        ],
+        "Fritid": [
+            "klub"
+        ]
+    }
+}
+
+topics["Relations and arenas"] = {
+    "Hjemmeliv": (
+        topics["Relations"]["Familie"] + 
+        topics["Relations"]["Søskende"] + 
+        topics["Arenas"]["Hjem"]
+    ),
+    "Hjemmeliv udviddet": (
+        topics["Relations"]["Familie"] + 
+        topics["Relations"]["Søskende"] + 
+        topics["Arenas"]["Hjem udviddet"]
+    ),
+    "Skoleliv socialt": (
+        topics["Relations"]["Venner"] + 
+        topics["Arenas"]["Skole"]
+    ),
+    "Skoleliv socialt udviddet": (
+        topics["Relations"]["Venner udviddet"] + 
+        topics["Arenas"]["Skole"]
+    ),
+    "Skoleliv fagligt": (
+        topics["Relations"]["Skole"] + 
+        topics["Arenas"]["Skole"]
+    ),
+    "Systemet": (
+        topics["Relations"]["Systemet"] + 
+        topics["Arenas"]["Systemet"]
+    )
+}
 ## _______________________ ##
 
 
@@ -53,13 +213,13 @@ ONLY_ALPHABETIC = True
 ## MAIN FUNCTION ##
 def main() -> None:
     """Run the full Kwic pipeline."""
-    # logger_1M = setup_logger(
-    #     output_dir_log=OUTPUT_DIR_LOG_1M,
-    #     logger_name="kwic.step_1M",
-    # )
+    logger_1M = setup_logger(
+        output_dir_log=OUTPUT_DIR_LOG_1M,
+        logger_name="kwic.step_1M",
+    )
 
-    # logger_1.info("In the beginning there was darkness.........")
-    # print("I have printed stuff!! Yay me!")
+    logger_1M.info("In the beginning there was darkness.........")
+    print("I have printed stuff!! Yay me!")
 
     # generate_kwic_table(
     #     input_dir_data=INPUT_DIR_MESSAGES_DATA,
