@@ -113,6 +113,7 @@ def generate_kwic_table(
     exclude_stopwords: bool,
     only_alphabetic: bool,
     logger: logging.Logger,
+    topic_keywords: set[str] | None = None,
 ) -> None:
     """Generate one KWIC table with separate arena and relation categories."""
     logger.info("Beginning KWIC table generation")
@@ -133,17 +134,25 @@ def generate_kwic_table(
         "relations": relations,
     }
 
+    if topic_keywords:
+        keywords_by_category["topic_keywords"] = sorted({
+            keyword.casefold()
+            for category_topics in topic_keywords.values()
+            for keywords in category_topics.values()
+            for keyword in keywords
+        })
+
     logger.info("Loading da_core_news_trf")
     nlp = spacy.load("da_core_news_trf")
 
     logger.info("Reading conversations from %s", input_dir_data)
-    df = pl.read_parquet(input_dir_data, columns=["msg_tekst"])
+    df = pl.read_parquet(input_dir_data, columns=["msg_tekst", "gender", "age_group"])
     kwic_rows = []
     skipped_spacy_rows = 0
 
-    for conversation_number, conversation in enumerate(
-        df["msg_tekst"], start=1
-    ):
+    for conversation_number, row in enumerate(df.iter_rows(named=True), start=1):
+        conversation = row["msg_tekst"]
+
         if conversation is None or not conversation.strip():
             continue
 
@@ -195,6 +204,8 @@ def generate_kwic_table(
                         relevant_words,
                         ensure_ascii=False,
                     ),
+                    "gender": row["gender"],
+                    "age_group": row["age_group"],
                 })
 
         if conversation_number % 100 == 0:
@@ -220,6 +231,8 @@ def generate_kwic_table(
             "kw in text": pl.String,
             "sentence": pl.String,
             "relevant_words": pl.String,
+            "gender": pl.String,
+            "age_group": pl.String,
         },
     )
 
