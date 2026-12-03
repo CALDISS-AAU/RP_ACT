@@ -113,6 +113,7 @@ def generate_kwic_table(
     exclude_stopwords: bool,
     only_alphabetic: bool,
     logger: logging.Logger,
+    topic_keywords: set[str] | None = None,
 ) -> None:
     """Generate one KWIC table with separate arena and relation categories."""
     logger.info("Beginning KWIC table generation")
@@ -132,6 +133,14 @@ def generate_kwic_table(
         "arenas": arenas,
         "relations": relations,
     }
+
+    if topic_keywords:
+        keywords_by_category["topic_keywords"] = sorted({
+            keyword.casefold()
+            for category_topics in topic_keywords.values()
+            for keywords in category_topics.values()
+            for keyword in keywords
+        })
 
     logger.info("Loading da_core_news_trf")
     nlp = spacy.load("da_core_news_trf")

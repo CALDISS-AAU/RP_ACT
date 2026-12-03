@@ -231,7 +231,8 @@ def main() -> None:
     #     relevant_pos=RELEVANT_POS,
     #     exclude_stopwords=EXCLUDE_STOPWORDS,
     #     only_alphabetic=ONLY_ALPHABETIC,
-    #     logger=logger_1M
+    #     logger=logger_1M,
+    #     topic_keywords=topics
     # )
 
     logger_2M = setup_logger(
@@ -244,6 +245,7 @@ def main() -> None:
         output_dir=OUTPUT_DIR_KWIC_SUMMARY_MESSAGES,
         top_m=TOP_RELEVANT_WORDS,
         logger=logger_2M,
+        topics=topics
     )
 
 
