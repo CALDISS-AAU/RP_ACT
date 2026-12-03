@@ -11,7 +11,7 @@ import polars as pl
 KeywordSummary = dict[str, dict[str, int]]
 ContextSummary = dict[str, KeywordSummary]
 SummaryLeaf = ContextSummary | KeywordSummary
-StratifiedSummary = dict[str, SummaryLeaf | dict[str, dict[str, SummaryLeaf]]]
+StratifiedSummary = dict[str, KeywordSummary | dict[str, dict[str, KeywordSummary]]]
 ## _______ ##
 
 
@@ -69,8 +69,9 @@ def __summarise_kwic_group(
     group: pl.DataFrame,
     top_m: int,
     logger: logging.Logger,
+    keyword_category: str,
     topic_keywords: list[str] | None = None,
-) -> SummaryLeaf:
+) -> KeywordSummary:
     """Count and rank context words for one group of KWIC rows."""
     # Generate context counters.
     counters = ___generate_context_counters(
@@ -85,14 +86,15 @@ def __summarise_kwic_group(
         logger=logger,
     )
 
-    if topic_keywords is None:
-        return summary
+    keyword_summary = summary.get(keyword_category, {})
 
-    topic_summary = summary.get("topic_keywords", {})
-    result = {}
+    if topic_keywords is None:
+        return keyword_summary
+
+    result: KeywordSummary = {}
 
     for keyword in topic_keywords:
-        result[keyword] = topic_summary.get(keyword, {})
+        result[keyword] = keyword_summary.get(keyword, {})
 
     return result
 
@@ -124,6 +126,7 @@ def _stratify_kwic_table(
     kwic_table: pl.DataFrame,
     top_m: int,
     logger: logging.Logger,
+    keyword_category: str,
     topic_keywords: list[str] | None = None,
 ) -> StratifiedSummary:
     """Build overall, gender, age-group, and combined summaries."""
@@ -140,14 +143,13 @@ def _stratify_kwic_table(
         .to_list()
     )
 
+    topic_rows = kwic_table.filter(pl.col("Category") == keyword_category)
+
     if topic_keywords is not None:
-        kwic_table = kwic_table.filter(
-            (pl.col("Category") == "topic_keywords")
-            & pl.col("Keyword").is_in(topic_keywords)
-        )
+        topic_rows = topic_rows.filter(pl.col("Keyword").is_in(topic_keywords))
 
     groups_by_gender = __group_kwic_rows(
-        kwic_table=kwic_table,
+        kwic_table=topic_rows,
         first_column="gender",
         first_values=genders,
         second_column="age_group",
@@ -155,7 +157,7 @@ def _stratify_kwic_table(
         aggregate_label="All ages",
     )
     groups_by_age = __group_kwic_rows(
-        kwic_table=kwic_table,
+        kwic_table=topic_rows,
         first_column="age_group",
         first_values=age_groups,
         second_column="gender",
@@ -165,7 +167,11 @@ def _stratify_kwic_table(
 
     summary: StratifiedSummary = {
         "All": __summarise_kwic_group(
-            kwic_table, top_m, logger, topic_keywords=topic_keywords
+            group=topic_rows,
+            top_m=top_m,
+            logger=logger,
+            keyword_category=keyword_category,
+            topic_keywords=topic_keywords,
         )
     }
 
@@ -173,14 +179,18 @@ def _stratify_kwic_table(
         ("Gender", groups_by_gender),
         ("Age group", groups_by_age),
     ):
-        branch_summary: dict[str, dict[str, SummaryLeaf]] = {}
+        branch_summary: dict[str, dict[str, KeywordSummary]] = {}
 
         for outer_label, groups in branch_groups.items():
-            group_summary: dict[str, SummaryLeaf] = {}
+            group_summary: dict[str, KeywordSummary] = {}
 
             for inner_label, rows in groups.items():
                 group_summary[inner_label] = __summarise_kwic_group(
-                    rows, top_m, logger, topic_keywords=topic_keywords
+                    group=rows,
+                    top_m=top_m,
+                    logger=logger,
+                    keyword_category=keyword_category,
+                    topic_keywords=topic_keywords,
                 )
 
             branch_summary[outer_label] = group_summary
@@ -197,6 +207,9 @@ def summarise_kwic_table(
     top_m: int,
     logger: logging.Logger,
     topics: dict[str, dict[str, list[str]]] | None = None,
+    *,
+    top_relevant_arenas: int,
+    top_relevant_relations: int,
 ) -> None:
     """Summarise KWIC context words and save the result as JSON."""
     if top_m < 0:
@@ -208,22 +221,26 @@ def summarise_kwic_table(
     kwic_table = pl.read_csv(input_dir, separator=";", infer_schema=False)
     logger.info("Read %s KWIC rows from %s", kwic_table.height, input_dir)
 
+    summary: dict[str, dict[str, StratifiedSummary]] = {}
+
     # Build the regular summary from the ranked keywords.
-    ranked_rows = kwic_table.filter(pl.col("Category") != "topic_keywords")
-    summary: dict[str, object] = dict(
-        _stratify_kwic_table(
-            kwic_table=ranked_rows,
-            top_m=top_m,
-            logger=logger,
-        )
-    )
+    for category, keyword_category, top_n in (
+        ("Relations", "relations", top_relevant_relations),
+        ("Arenas", "arenas", top_relevant_arenas),
+    ):
+        summary[category] = {
+            f"Top {top_n}": _stratify_kwic_table(
+                kwic_table=kwic_table,
+                top_m=top_m,
+                logger=logger,
+                keyword_category=keyword_category,
+            )
+        }
 
     # Build a separate stratified summary for each topic.
     if topics is not None:
-        topic_summaries: dict[str, dict[str, StratifiedSummary]] = {}
-
         for category, category_topics in topics.items():
-            category_summary: dict[str, StratifiedSummary] = {}
+            category_summary = summary.setdefault(category, {})
 
             for topic_name, keywords in category_topics.items():
                 topic_keywords = [keyword.casefold() for keyword in keywords]
@@ -231,12 +248,9 @@ def summarise_kwic_table(
                     kwic_table=kwic_table,
                     top_m=top_m,
                     logger=logger,
+                    keyword_category="topic_keywords",
                     topic_keywords=topic_keywords,
                 )
-
-            topic_summaries[category] = category_summary
-
-        summary["Topics"] = topic_summaries
 
     # Save the summary.
     output_path = Path(output_dir)

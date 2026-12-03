@@ -240,12 +240,14 @@ def main() -> None:
         logger_name="kwic.step_2M",
     )
 
-    kwic_summary = summarise_kwic_table(
+    summarise_kwic_table(
         input_dir=OUTPUT_DIR_KWIC_TABLE_MESSAGES,
         output_dir=OUTPUT_DIR_KWIC_SUMMARY_MESSAGES,
         top_m=TOP_RELEVANT_WORDS,
         logger=logger_2M,
-        topics=topics
+        topics=topics,
+        top_relevant_arenas=TOP_RELEVANT_ARENAS,
+        top_relevant_relations=TOP_RELEVANT_RELATIONS,
     )
 
 
