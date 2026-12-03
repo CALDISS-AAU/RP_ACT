@@ -10,6 +10,7 @@ from datetime import datetime
 from Shared_Functions.logger_functionality import *
 from .Functions.generate_kwic_table import generate_kwic_table
 from .Functions.summarise_kwic_table import summarise_kwic_table
+from .Functions.build_xlsx import build_xlsx
 ## _______ ##
 
 
@@ -25,6 +26,7 @@ INPUT_DIR_RELATIONS = "./Data/Derive_Relations_And_Arenas/relations_comparison.c
 # Directories - global output
 OUTPUT_DIR_KWIC_TABLE_MESSAGES = "Pipelines/Kwic/Data/Full_Sentence/kwic_table_msgs.csv"
 OUTPUT_DIR_KWIC_SUMMARY_MESSAGES = "Pipelines/Kwic/Data/Full_Sentence/kwic_summary_msgs.json"
+OUTPUT_DIR_KWIC_EXCEL = "/work/RP_act/ACT/Output/Kwic/keywords_in_context.xlsx"
 
 # Directories - logs
 RUN_TIMESTAMP = datetime.now().strftime("%Y%m%d_%H%M")
@@ -203,6 +205,26 @@ topics["Relations and arenas"] = {
         topics["Arenas"]["Systemet"]
     )
 }
+
+# Excel display labels
+KWIC_EXCEL_LABELS = {
+    "Relations": "Relationer",
+    "Arenas": "Arenaer",
+    "Relations and arenas": "Relationer og Arenaer",
+    "Gender": "Køn",
+    "All genders": "Alle køn",
+    "female": "Piger",
+    "male": "Drenge",
+    "other": "Andre",
+    "Age group": "Aldersgruppe",
+    "All ages": "Alle aldre",
+    "early teen": "Tidlig teenager (13-14år)",
+    "pre teen": "Før teenager (10-12år)",
+    "teen": "Teenager (15-17år)",
+    "Topic": "Kategori",
+    "Keyword": "Nøgleord",
+    "Count": "Antal",
+}
 ## _______________________ ##
 
 
@@ -240,14 +262,25 @@ def main() -> None:
         logger_name="kwic.step_2M",
     )
 
-    summarise_kwic_table(
-        input_dir=OUTPUT_DIR_KWIC_TABLE_MESSAGES,
-        output_dir=OUTPUT_DIR_KWIC_SUMMARY_MESSAGES,
-        top_m=TOP_RELEVANT_WORDS,
-        logger=logger_2M,
-        topics=topics,
-        top_relevant_arenas=TOP_RELEVANT_ARENAS,
-        top_relevant_relations=TOP_RELEVANT_RELATIONS,
+    # summarise_kwic_table(
+    #     input_dir=OUTPUT_DIR_KWIC_TABLE_MESSAGES,
+    #     output_dir=OUTPUT_DIR_KWIC_SUMMARY_MESSAGES,
+    #     top_m=TOP_RELEVANT_WORDS,
+    #     logger=logger_2M,
+    #     topics=topics,
+    #     top_relevant_arenas=TOP_RELEVANT_ARENAS,
+    #     top_relevant_relations=TOP_RELEVANT_RELATIONS,
+    # )
+
+    build_xlsx(
+        input_dir=OUTPUT_DIR_KWIC_SUMMARY_MESSAGES,
+        output_dir=OUTPUT_DIR_KWIC_EXCEL,
+        input_dir_kwic_table=OUTPUT_DIR_KWIC_TABLE_MESSAGES,
+        ranked_inputs={
+            "Relations": (INPUT_DIR_RELATIONS, TOP_RELEVANT_RELATIONS),
+            "Arenas": (INPUT_DIR_ARENAS, TOP_RELEVANT_ARENAS),
+        },
+        labels=KWIC_EXCEL_LABELS,
     )
 
 
