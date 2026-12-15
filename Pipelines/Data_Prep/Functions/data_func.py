@@ -14,23 +14,8 @@ def _split_data(
     seed: int = 1849,
     save_dir: str | Path | None = None,
 ) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
-    """
-    Split a Polars DataFrame into stratified train, validation, and test sets.
-
-    The data is stratified by gender and age group to preserve their
-    distributions across the resulting splits. The seed controls the
-    random shuffling and makes the split reproducible.
-
-    Args:
-        df: DataFrame to split.
-        val_size: Proportion of the data assigned to the validation set.
-        test_size: Proportion of the data assigned to the test set.
-        seed: Random seed used for reproducible splitting.
-
-    Returns:
-        A tuple containing the train, validation, and test DataFrames,
-        respectively.
-    """
+    """Split data into stratified training, validation, and test sets and optionally export the splits as Parquet files."""
+    
     train_df, temp_df = split_into_train_eval(
         df,
         eval_rel_size=val_size + test_size,
@@ -59,6 +44,7 @@ def _create_hf_dataset(
     df: pl.DataFrame,
     text_column: str = "msg_tekst"
     ) -> Dataset:
+    """Convert a Polars DataFrame's selected text column into a Hugging Face Dataset."""
     
     return Dataset.from_dict({text_column: df[text_column].to_list()})
 
@@ -71,6 +57,7 @@ def _prepare_tsdae_data(
     seed: int = 1849,
     save_split_parquets: bool = False,
 )-> DatasetDict:
+    """Load data and embeddings, create stratified splits, and save a text-only Hugging Face DatasetDict."""
 
     data_path = Path(data_path)
     output_dir = Path(base_dir) / name

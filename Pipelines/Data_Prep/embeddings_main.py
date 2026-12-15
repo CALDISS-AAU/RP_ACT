@@ -14,6 +14,14 @@ import torch
 
 ## MAIN FUNCTION ##
 def main() -> None:
+    """
+    Calculate embeddings for the configured ACT datasets and embedding models.
+    Identify available CUDA devices and calculate embeddings for the
+    message-level and collapsed-message-level datasets using the
+    configured TSDAE models. Calculate additional message-level
+    embeddings using BAAI/bge-m3, passing the configured batch size,
+    device list, and output filename identifiers to each calculation.
+    """
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA is not available!")
     

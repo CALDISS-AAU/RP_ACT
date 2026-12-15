@@ -23,7 +23,14 @@ from Pipelines.Data_Prep.Functions.data_func import (
 
 ## MAIN FUNCTION ##
 def main() -> None:
-    """Run the full Data_Prep pipeline."""
+    """
+    Prepare stratified training, validation, and test datasets for TSDAE modelling.
+    Parse the dataset preparation arguments, load the input dataset
+    and corresponding embeddings, and create stratified data splits
+    based on gender and age group. Optionally export the splits as
+    Parquet files, convert their text columns into a Hugging Face
+    DatasetDict, save the prepared dataset, and report split sizes.
+    """
     parser = argparse.ArgumentParser(description="Prepare the TSDAE input DatasetDict")
     parser.add_argument("--data-path", required=True, help="Path to parquet file")
     parser.add_argument("--base-dir", default="/work/RP_act/ACT/Data/Tsdae_Train_Data")
