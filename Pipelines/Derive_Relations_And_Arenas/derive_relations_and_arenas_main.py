@@ -5,19 +5,13 @@ To run this script, use the following command from the project root:
 """
 
 ## IMPORTS ##
-# import polars as pl
-# import pandas as pd
-# from collections import Counter
-# import re 
-# import csv
-from pathlib import Path
 import json
-# from spacy.lang.da import Danish
-# Internal
-from Shared_Functions.logger_functionality import *
+from pathlib import Path
+
+from Shared_Functions.logger_functionality import setup_logger
+from .Functions.compare_relations_and_arenas import generate_comparison_workbooks
 from .Functions.keyword_search import derive_from_keyword_search
 from .Functions.spaCy_search import derive_from_spacy_search
-from .Functions.compare_relations_and_arenas import generate_comparison_workbooks
 ## _______ ##
 
 
@@ -213,7 +207,11 @@ SUMMARY_GROUPS = [
 
 ## MAIN FUNCTION ##
 def main() -> None:
-    """Run the full Derive_Relations_And_Arenas pipeline."""
+    """Run the full Derive_Relations_And_Arenas pipeline.
+       Count candidate words with keyword search, extract and summarise
+           phrases with spaCy, and generate comparison workbooks for relations
+           and arenas.
+    """
     logger = setup_logger(
         output_dir_log=OUTPUT_DIR_LOG,
         logger_name="derive_relations_and_arenas",
@@ -223,26 +221,26 @@ def main() -> None:
     logger.info("Starting Derive_Relations_And_Arenas pipeline.")
 
     # KEYWORD MATCHING
-    # derive_from_keyword_search(
-    #     input_path=INPUT_DIR_ALL_CONVOS,
-    #     output_path=OUTPUT_DIR_COUNTS,
-    #     maybe_stopwords=MAYBE_STOPWORDS,
-    #     stopwords_extension=STOPWORDS_EXTENSION,
-    #     min_word_count=MIN_WORD_COUNT,
-    #     min_text_count=MIN_TEXT_COUNT
-    # )
+    derive_from_keyword_search(
+        input_path=INPUT_DIR_ALL_CONVOS,
+        output_path=OUTPUT_DIR_COUNTS,
+        maybe_stopwords=MAYBE_STOPWORDS,
+        stopwords_extension=STOPWORDS_EXTENSION,
+        min_word_count=MIN_WORD_COUNT,
+        min_text_count=MIN_TEXT_COUNT
+    )
 
     # DERIVE RELATIONS AND ARENAS USING SPACY
-    # try:
-    #     derive_from_spacy_search(
-    #         input_path=INPUT_DIR_ALL_CONVOS,
-    #         output_path=OUTPUT_DIR_SPACY_TOKENS,
-    #         word_categories=WORD_CATEGORIES,
-    #         logger=logger,
-    #     )
-    # except Exception:
-    #     logger.exception("Pipeline failed.")
-    #     raise
+    try:
+        derive_from_spacy_search(
+            input_path=INPUT_DIR_ALL_CONVOS,
+            output_path=OUTPUT_DIR_SPACY_TOKENS,
+            word_categories=WORD_CATEGORIES,
+            logger=logger,
+        )
+    except Exception:
+        logger.exception("Pipeline failed.")
+        raise
 
     # COMPARE SPACY RESULTS FOR VARIOUS STRATIFICATIONS
     generate_comparison_workbooks(
@@ -252,8 +250,3 @@ def main() -> None:
         top_n=SUMMARY_TOP_N,
         summary_groups=SUMMARY_GROUPS,
     )
-
-
-## CALL OF MAIN FUNCTION ##
-if __name__ == "__main__":
-    main()

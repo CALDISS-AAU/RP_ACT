@@ -1,4 +1,3 @@
-
 """Processing functions for the Derive_Relations_And_Arenas pipeline."""
 
 from collections import Counter
@@ -15,6 +14,7 @@ def _build_stop_words(
     stopwords_extension: Iterable[str],
     maybe_stopwords: Iterable[str],
 ) -> set[str]:
+    """Build a Danish stop-word set with the configured additions."""
     nlp = Danish()
     stop_words = set(nlp.Defaults.stop_words)
     print(stop_words)
@@ -30,6 +30,7 @@ def _count_used_words(
     min_word_count: int,
     min_text_count: int,
 ) -> tuple[list[tuple[str, int]], list[tuple[str, int]]]:
+    """Rank words by occurrence and conversation counts after filtering."""
     word_counts = Counter()
     text_counts = Counter()
 
@@ -56,6 +57,7 @@ def _combine_to_xlsx(
     counts: dict[str, tuple[list[tuple[str, int]], list[tuple[str, int]]]],
     output_path: str | Path,
 ) -> None:
+    """Export ranked word lists for each group to an Excel workbook."""
     columns = {}
     for name, (words, conversations) in counts.items():
 

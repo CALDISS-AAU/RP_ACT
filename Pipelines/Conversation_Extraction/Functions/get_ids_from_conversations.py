@@ -43,6 +43,7 @@ def create_conversation_code_mapping(
     input_dir: str,
     output_dir: str,
 ):
+    """Write a JSON mapping from stratified Word document names to conversation codes."""
     mapping_dict = {}
 
     for gender in sample_plan:
