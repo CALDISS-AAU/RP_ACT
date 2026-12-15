@@ -305,7 +305,7 @@ def _section_conversation_summary(
             sectioned_summary[category][primary_word] = entry
 
     return sectioned_summary
-    
+
 
 def _summarise_phrases_across_all_conversations(occurrences_by_conversation):
     """Count phrases globally and sort words and phrases by frequency."""
@@ -436,6 +436,7 @@ def derive_from_spacy_search(
     word_categories: dict,
     logger: logging.Logger,
 ) -> None:
+    """Analyse conversations with Danish spaCy and export tokens and phrase summaries by group."""
     started_at = perf_counter()
     logger.info("Starting spaCy search.")
     logger.info("Step 1/6: Reading input parquet: %s", Path(input_path).resolve())
@@ -544,7 +545,7 @@ def derive_from_spacy_search(
             logger=logger,
         )
         logger.info(
-            "Completed output group %s/%s (%.1f%%): %s; %.2f seconds.",
+            "Completed output group %s/%s (%.1f%%): %s; %.2f seconds total.",
             group_number,
             len(strata),
             100 * group_number / len(strata),

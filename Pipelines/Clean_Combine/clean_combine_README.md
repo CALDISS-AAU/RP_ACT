@@ -6,12 +6,11 @@ The Clean_Combine pipeline prepares ACT conversation data for downstream analysi
 
 The pipeline:
 
-1. Inspects raw conversation datasets.
-2. Combines all raw datasets into a single dataframe.
-3. Applies data cleaning and type standardisation.
-4. Adds derived variables and metadata.
-5. Exports a final analysis-ready dataset.
-6. Generates logs documenting each processing step.
+1. Inspects the raw conversation datasets.
+2. Combines, cleans, and standardises the message data.
+3. Generates datasets at the message, collapsed-message, and conversation levels.
+4. Adds derived variables and contact metadata to each dataset.
+5. Exports six Parquet files and logs the processing steps.
 
 ---
 
@@ -19,19 +18,21 @@ The pipeline:
 
 ### Conversations
 
-Raw conversation datasets are expected as CSV files located in:
+Raw conversation datasets are expected as semicolon-delimited CSV files under:
 
 ```text
-./Data/raw/samtaler
+/work/RP_act/ACT/Data/raw/samtaler/
 ```
 
 ### Contact Reasons
 
-Contact reason datasets are expected as CSV files located in:
+Contact reason datasets are expected as semicolon-delimited CSV files under:
 
 ```text
-./Data/raw/emner
+/work/RP_act/ACT/Data/raw/emner/
 ```
+
+The pipeline searches both directories recursively. To use different locations, update `INPUT_DIR_CONVERSATIONS` and `INPUT_DIR_CONTACT_REASONS` in `clean_combine_main.py`.
 
 ---
 
@@ -39,56 +40,38 @@ Contact reason datasets are expected as CSV files located in:
 
 ### 1. Data Inspection
 
-Implemented in:
-
-```text
-Functions/data_inspection.py
-```
+Implemented in `Functions/data_inspection.py`.
 
 The inspection step:
 
-* Opens all raw datasets.
-* Logs import warnings.
-* Reports row and conversation counts.
-* Shows example values from each column.
-* Inspects pandas and Python data types.
-* Produces a summary across all datasets.
+- Opens the raw conversation CSV files and logs import warnings.
+- Reports message and conversation counts.
+- Logs example values and checks column and value types.
+- Produces a summary across the input files.
 
 ### 2. Data Cleaning and Combination
 
-Implemented in:
-
-```text
-Functions/raw_data_clean_and_combine.py
-```
+Implemented in `Functions/raw_data_clean_and_combine.py`.
 
 The cleaning step:
 
-* Combines all raw CSV files.
-* Removes empty messages.
-* Removes non-counselling conversations.
-* Keeps only users aged 10–17.
-* Converts selected columns to appropriate datatypes.
-* Exports the cleaned dataset as parquet.
+- Combines the raw conversation CSV files.
+- Removes messages with missing or blank text.
+- Keeps counselling conversations for requesters aged 10–17.
+- Standardises sender flags and timestamps.
+- Inspects the cleaned data and exports an intermediate message-level Parquet file.
 
-### 3. Variable Creation
+### 3. Working Dataset Generation and Variable Creation
 
-Implemented in:
+Implemented in `Functions/generate_working_datasets.py` and `Functions/add_variables.py`.
 
-```text
-Functions/add_variables.py
-```
+The pipeline creates three representations of the cleaned data:
 
-The feature engineering step adds:
+- **Messages** keep one row per message.
+- **Collapsed messages** join consecutive messages from the same sender with a space.
+- **Conversations** join message text into one row per conversation.
 
-* Age groups.
-* Time-of-day categories.
-* Seasonal categories.
-* Text length features.
-* Contact reasons.
-* Contact topics.
-
-The enriched dataset is exported as parquet.
+Each representation is exported with and without advisor messages. The versions without advisor messages retain incoming text only. Before export, the pipeline adds age group, gender, time of day, season, and text-length features, then joins contact reasons and topics by `conversation_code`.
 
 ---
 
@@ -96,56 +79,42 @@ The enriched dataset is exported as parquet.
 
 ### Data
 
-Intermediate dataset:
+The intermediate cleaned message dataset is written to:
 
 ```text
-Pipelines/Clean_Combine/Data/cleaned_data.parquet
+Pipelines/Clean_Combine/Data/message_data.parquet
 ```
 
-Final dataset:
+The six final datasets are written to `/work/RP_act/ACT/Data/Clean_Combine/` by default.
 
-```text
-Data/clean_combined_data.parquet
-```
+| Data level | With advisor messages | Without advisor messages |
+| --- | --- | --- |
+| Messages | `message_data.parquet` | `message_data_without_advisors.parquet` |
+| Collapsed messages | `collapsed_messages_data.parquet` | `collapsed_messages_data_without_advisors.parquet` |
+| Conversations | `conversation_data.parquet` | `conversation_data_without_advisors.parquet` |
+
+To use a different output directory, update `OUTPUT_DIR_FOLDER` in `clean_combine_main.py`. Keep the trailing slash because the pipeline appends filenames directly to the configured path.
 
 ### Logs
 
-Inspection log:
+The pipeline writes these logs to `Pipelines/Clean_Combine/Logs/`.
 
-```text
-Pipelines/Clean_Combine/Logs/inspection_of_raw_data.log
-```
+| Log | Contents |
+| --- | --- |
+| `inspection_of_raw_data.log` | Raw data inspection and import warnings |
+| `clean_and_combine_raw_data.log` | Cleaning filters and type conversions |
+| `clean_and_combine_raw_data_evaluation.log` | Inspection of the cleaned data |
+| `generate_working_datasets.log` | Dataset generation, variable creation, and validation previews |
+| `full_clean_combine_pipeline.log` | Combined log rebuilt from the four step logs |
 
-Cleaning log:
-
-```text
-Pipelines/Clean_Combine/Logs/clean_and_combine_raw_data.log
-```
-
-Cleaning evaluation log:
-
-```text
-Pipelines/Clean_Combine/Logs/clean_and_combine_raw_data_evaluation.log
-```
-
-Variable creation log:
-
-```text
-Pipelines/Clean_Combine/Logs/variable_addition.log
-```
-
-Combined pipeline log:
-
-```text
-Pipelines/Clean_Combine/Logs/full_clean_combine_pipeline.log
-```
+Validation previews can include conversation text and identifiers.
 
 ---
 
 ## Running the Pipeline
 
-Run from the ACT project root:
+Run from the ACT project root with Python 3.12 or later:
 
 ```bash
-python -m Pipelines.Clean_Combine.clean_combine_main
+uv run python -m Pipelines.Clean_Combine.clean_combine_main
 ```
