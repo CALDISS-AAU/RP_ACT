@@ -39,6 +39,7 @@ logging.basicConfig(
 
 
 def _log_uncaught_exception(exception_type, exception, traceback):
+    """Log uncaught exceptions while delegating keyboard interrupts to the default exception handler."""
     if issubclass(exception_type, KeyboardInterrupt):
         sys.__excepthook__(exception_type, exception, traceback)
         return
@@ -130,6 +131,7 @@ logger.info("Running %d semantic-search queries.", len(queries))
 # ================================================================
 
 def _load_model(model_path: Path, device: str) -> SentenceTransformer:
+    """Load a local Sentence Transformers model and configure its effective sequence-length limit."""
     model = SentenceTransformer(
         str(model_path.resolve()),
         device=device,

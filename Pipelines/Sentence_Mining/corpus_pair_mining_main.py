@@ -22,6 +22,15 @@ args = parser.parse_args()
 # OUTPUT_PATH = Path('/work/MatiasKokholmAppel#3073/RP_ACT/Pipelines/Sentence_Mining/Results/Corpus_Mining/msg_WoA_corpus_pairs.xlsx')
 
 def main():
+    """
+    Run corpus-pair mining on semantic search results.
+
+    Load the semantic search results and corresponding corpus embeddings,
+    extract corpus-corpus pairs with a positive similarity gain, and
+    deduplicate the extracted pairs by retaining the highest-gain occurrence
+    of each unique pair. Export the original extracted corpus-corpus pairs
+    to the specified Excel workbook.
+    """
     results_df, corpus_embeddings = load_results(
     results_path=args.input_path,
     embedding_path=args.embedding_path,

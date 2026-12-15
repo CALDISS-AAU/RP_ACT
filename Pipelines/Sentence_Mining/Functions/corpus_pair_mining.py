@@ -9,6 +9,7 @@ import numpy as np
 # ================================================================
 
 def load_results(results_path, embedding_path):
+    """Load semantic search results and memory-mapped corpus embeddings."""
 
     results_df = pd.read_excel(
         results_path,
@@ -31,6 +32,7 @@ def load_results(results_path, embedding_path):
 # ================================================================
 
 def calculate_pairwise_scores(group, corpus_embeddings):
+    """Calculate pairwise dot-product similarity scores between corpus embeddings in a query group."""
 
     corpus_ids = group["corpus_id"].to_numpy(dtype=int)
 
@@ -46,6 +48,7 @@ def calculate_pairwise_scores(group, corpus_embeddings):
 # ================================================================
 
 def extract_corpus_pairs(results_df, corpus_embeddings):
+    """Extract corpus-corpus pairs whose mutual similarity exceeds both original query-corpus similarity scores."""
 
     corpus_pairs = []
 
@@ -127,6 +130,7 @@ def extract_corpus_pairs(results_df, corpus_embeddings):
 # ================================================================
 
 def deduplicate_pairs(corpus_pairs_df):
+    """Deduplicate unordered corpus-corpus pairs by retaining the occurrence with the highest similarity gain."""
 
     if corpus_pairs_df.empty:
         return corpus_pairs_df
@@ -159,6 +163,7 @@ def deduplicate_pairs(corpus_pairs_df):
 # ================================================================
 
 def export_results(output_path, corpus_pairs_df):
+    """Export corpus-corpus pairs to an Excel workbook."""
 
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -175,26 +180,3 @@ def export_results(output_path, corpus_pairs_df):
         )
 
     print("Results exported to:", output_path)
-
-# def _precision_at_k(
-#     output_path: str,
-#     group,
-#     k=10,
-# ):
-#     top_k = group.sort_values("rank").head(k)
-
-#     if len(top_k) != k or top_k["relevant"].isna().any():
-#         return float("nan")
-
-#     return top_k["relevant"].mean()
-
-#     precision = (
-#         results.groupby("query_id")
-#         .apply(lambda g: precision_at_k(g, k=10))
-#     )
-
-#     print("Mean Precision@10:", precision.mean())
-
-#     precision.to_excel(output_path)
-
-#     return precision
