@@ -234,43 +234,43 @@ KWIC_EXCEL_LABELS = {
 
 ## MAIN FUNCTION ##
 def main() -> None:
-    """Run the full Kwic pipeline."""
+    """Run the full Kwic pipeline.
+       Extract keywords and their sentence context, summarise context-word
+           frequencies by demographic group, and build the Excel workbook.
+    """
     logger_1M = setup_logger(
         output_dir_log=OUTPUT_DIR_LOG_1M,
         logger_name="kwic.step_1M",
     )
 
-    logger_1M.info("In the beginning there was darkness.........")
-    print("I have printed stuff!! Yay me!")
-
-    # generate_kwic_table(
-    #     input_dir_data=INPUT_DIR_MESSAGES_DATA,
-    #     input_dir_arenas=INPUT_DIR_ARENAS,
-    #     input_dir_relations=INPUT_DIR_RELATIONS,
-    #     output_dir=OUTPUT_DIR_KWIC_TABLE_MESSAGES,
-    #     top_relevant_arenas=TOP_RELEVANT_ARENAS,
-    #     top_relevant_relations=TOP_RELEVANT_RELATIONS,
-    #     relevant_pos=RELEVANT_POS,
-    #     exclude_stopwords=EXCLUDE_STOPWORDS,
-    #     only_alphabetic=ONLY_ALPHABETIC,
-    #     logger=logger_1M,
-    #     topic_keywords=topics
-    # )
+    generate_kwic_table(
+        input_dir_data=INPUT_DIR_MESSAGES_DATA,
+        input_dir_arenas=INPUT_DIR_ARENAS,
+        input_dir_relations=INPUT_DIR_RELATIONS,
+        output_dir=OUTPUT_DIR_KWIC_TABLE_MESSAGES,
+        top_relevant_arenas=TOP_RELEVANT_ARENAS,
+        top_relevant_relations=TOP_RELEVANT_RELATIONS,
+        relevant_pos=RELEVANT_POS,
+        exclude_stopwords=EXCLUDE_STOPWORDS,
+        only_alphabetic=ONLY_ALPHABETIC,
+        logger=logger_1M,
+        topic_keywords=topics
+    )
 
     logger_2M = setup_logger(
         output_dir_log=OUTPUT_DIR_LOG_2M,
         logger_name="kwic.step_2M",
     )
 
-    # summarise_kwic_table(
-    #     input_dir=OUTPUT_DIR_KWIC_TABLE_MESSAGES,
-    #     output_dir=OUTPUT_DIR_KWIC_SUMMARY_MESSAGES,
-    #     top_m=TOP_RELEVANT_WORDS,
-    #     logger=logger_2M,
-    #     topics=topics,
-    #     top_relevant_arenas=TOP_RELEVANT_ARENAS,
-    #     top_relevant_relations=TOP_RELEVANT_RELATIONS,
-    # )
+    summarise_kwic_table(
+        input_dir=OUTPUT_DIR_KWIC_TABLE_MESSAGES,
+        output_dir=OUTPUT_DIR_KWIC_SUMMARY_MESSAGES,
+        top_m=TOP_RELEVANT_WORDS,
+        logger=logger_2M,
+        topics=topics,
+        top_relevant_arenas=TOP_RELEVANT_ARENAS,
+        top_relevant_relations=TOP_RELEVANT_RELATIONS,
+    )
 
     build_xlsx(
         input_dir=OUTPUT_DIR_KWIC_SUMMARY_MESSAGES,

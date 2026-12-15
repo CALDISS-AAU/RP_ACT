@@ -1,54 +1,101 @@
-# Data_Stats_Extraction README
+# Data_Stats_Extraction Pipeline README
 
-## Overview
+## Purpose
 
-The **Data_Stats_Extraction** pipeline generates descriptive statistics for the cleaned ACT datasets. It is intended to provide an overview of the processed data for quality assurance, documentation, and decision-making.
+The Data_Stats_Extraction pipeline generates descriptive statistics for the cleaned ACT datasets. The results support data quality checks and help describe the data used for analysis.
 
-The pipeline analyzes three datasets:
+The pipeline:
 
-* **Original messages** – Statistics for all individual messages.
-* **Collapsed messages** – Statistics after consecutive messages from the same sender have been merged.
-* **Conversations** – Statistics at the conversation level.
+1. Calculates statistics for individual messages.
+2. Calculates statistics for collapsed messages.
+3. Calculates statistics for conversations.
+4. Writes the results to a single JSON report and rebuilds the combined pipeline log.
 
-The resulting statistics are combined into a single JSON report, while detailed logs are generated for each processing step.
+---
 
-## Input
+## Input Data
 
-The pipeline expects the cleaned datasets produced by the **Clean_Combine** pipeline:
+### Cleaned Datasets
 
-* `message_data.parquet`
-* `collapsed_messages_data.parquet`
-* `conversation_data.parquet`
+The pipeline expects three Parquet files under `Data/Clean_Combine/`.
 
-## Output
+| Dataset | File |
+| --- | --- |
+| Individual messages | `message_data.parquet` |
+| Consecutive messages from the same sender | `collapsed_messages_data.parquet` |
+| One row per conversation | `conversation_data.parquet` |
 
-The pipeline produces:
+To use a different input directory, update `INPUT_DIR_BASE` in `data_stats_extraction_main.py`.
 
-* `data_stats.json` – A JSON report containing descriptive statistics for all three datasets.
-* Individual log files for each processing step.
-* A combined pipeline log.
+---
 
-## Statistics Included
+## Pipeline Steps
 
-Depending on the dataset, the pipeline reports:
+### 1. Message Statistics
 
-* Number of messages and/or conversations.
-* Character and word count statistics (average, median, minimum, maximum).
-* Conversation duration statistics.
-* Distributions of demographic and metadata variables, including:
+Implemented by `data_investigation_messages()` in `Functions/data_investigation.py`.
 
-  * Age group
-  * Gender
-  * Platform
-  * Time of day
-  * Season
-  * Contact topics
-  * Number of contact topics per observation
+The message statistics step:
+
+- Counts messages and conversations.
+- Calculates character and word-count statistics for all, incoming, and outgoing messages.
+- Summarises the number of messages per conversation, including incoming and outgoing counts.
+
+### 2. Collapsed Message Statistics
+
+Implemented by `data_investigation_collapsed_messages()` in `Functions/data_investigation.py`.
+
+The collapsed message statistics step:
+
+- Counts collapsed messages and conversations.
+- Calculates character and word-count statistics for collapsed messages.
+- Summarises the number of collapsed messages per conversation.
+
+### 3. Conversation Statistics
+
+Implemented by `data_investigation_conversations()` in `Functions/data_investigation.py`.
+
+The conversation statistics step:
+
+- Counts conversations.
+- Calculates conversation-level character and word-count statistics.
+- Calculates conversation duration from `msg_created_on` and `last_contact`.
+
+Numeric summaries include the average, median, minimum, and maximum. Each dataset also has distributions for age group, gender, platform, time of day, season, contact topics, and the number of contact topics per row. A row can contribute to multiple contact-topic categories, so the topic percentages can add up to more than 100%.
+
+---
+
+## Outputs
+
+### Data
+
+The pipeline writes a combined JSON report to:
+
+```text
+/work/RP_act/ACT/Data/Data_Stats_Extraction/data_stats.json
+```
+
+The report contains separate sections for individual messages, collapsed messages, and conversations. Each step updates its own section as it completes.
+
+To use a different output path, update `OUTPUT_DIR_DATA_STATS` in `data_stats_extraction_main.py`.
+
+### Logs
+
+The pipeline writes these logs to `Pipelines/Data_Stats_Extraction/Logs/`.
+
+| Log | Contents |
+| --- | --- |
+| `messages.log` | Individual message statistics and distributions |
+| `collapsed_messages.log` | Collapsed message statistics and distributions |
+| `conversations.log` | Conversation statistics, durations, and distributions |
+| `full_data_stats_extraction_pipeline.log` | Combined log rebuilt from the three step logs |
+
+---
 
 ## Running the Pipeline
 
-Run the pipeline from the ACT project root:
+Run from the ACT project root with Python 3.12 or later:
 
 ```bash
-python -m Pipelines.Data_Stats_Extraction.data_stats_extraction_main
+uv run python -m Pipelines.Data_Stats_Extraction.data_stats_extraction_main
 ```
