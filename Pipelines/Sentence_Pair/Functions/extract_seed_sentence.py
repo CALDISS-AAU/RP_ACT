@@ -8,6 +8,7 @@ from collections import Counter
 
 
 def clean_text(text):
+    """Replace invalid Unicode surrogate characters and normalize whitespace in a text passage."""
     # Remove invalid Unicode surrogate characters
     text = text.encode("utf-8", errors="replace").decode("utf-8")
 
@@ -16,6 +17,7 @@ def clean_text(text):
 
 
 def extract_sentences(rtf_files, mapping_path):
+    """Extract, clean, map, and validate reference passages from RTF files using a conversation code mapping."""
     mapping = json.loads(Path(mapping_path).read_text(encoding="utf-8"))
     rows = []
     processed_conversations = []

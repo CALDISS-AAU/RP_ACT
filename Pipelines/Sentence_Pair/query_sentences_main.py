@@ -3,6 +3,14 @@ print("SCRIPT LOADED", __file__, flush=True)
 from Functions.extract_seed_sentence import extract_sentences
 
 def main():
+    """
+    Extract and export seed sentences from manually selected conversation references.
+    Load the RTF files and conversation code mapping, parse conversation
+    blocks, resolve conversation identifiers, and extract and clean
+    individual reference passages. Summarize extraction results, inspect
+    missing mappings and duplicate passages, and export the extracted
+    seed sentences and conversation identifiers to an Excel workbook.
+    """
 
     print("Python is running!")
 
